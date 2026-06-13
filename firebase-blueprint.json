@@ -1,0 +1,32 @@
+{
+  "entities": {
+    "WeightEntry": {
+      "title": "WeightEntry",
+      "description": "A single weight measurement for a user.",
+      "type": "object",
+      "properties": {
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "weight": {
+          "type": "number"
+        },
+        "userId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "timestamp",
+        "weight",
+        "userId"
+      ]
+    }
+  },
+  "firestore": {
+    "users/{userId}/weights/{entryLocId}": {
+      "schema": "WeightEntry",
+      "description": "Stores user weight entries over time."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Neon-Glass Weight Tracker",
+  "description": "Mobile-first PWA for tracking weight with a dark-mode glassmorphic theme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

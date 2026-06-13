@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function existing() { return resource.data; }
+    function incoming() { return request.resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$'); 
+    }
+
+    function isValidWeightEntry(data, uid) {
+      return data.keys().hasAll(['timestamp', 'weight', 'userId']) &&
+             data.keys().size() == 3 &&
+             data.userId == uid &&
+             data.timestamp is string && data.timestamp.size() <= 64 &&
+             data.weight is number;
+    }
+
+    match /users/{userId} {
+      match /weights/{weightId} {
+        allow read: if isSignedIn() && request.auth.uid == userId && isValidId(weightId) && isValidId(userId);
+        
+        allow list: if isSignedIn() && request.auth.uid == userId && isValidId(userId);
+
+        allow create: if isSignedIn() && 
+                      request.auth.uid == userId && 
+                      isValidId(userId) && isValidId(weightId) &&
+                      isValidWeightEntry(incoming(), request.auth.uid);
+
+        allow update: if isSignedIn() && 
+                      request.auth.uid == userId && 
+                      isValidId(userId) && isValidId(weightId) &&
+                      isValidWeightEntry(incoming(), request.auth.uid) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['timestamp', 'weight']);
+
+        allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(weightId) && isValidId(userId);
+      }
+    }
+  }
+}
